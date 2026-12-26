@@ -1,0 +1,1000 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ต้นแบบแอปช่วยเดินทางด้วยรถเมล์ (Interactive Wireflow)</title>
+    <!-- โหลด Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- โหลดฟอนต์ Sarabun เพื่อความชัดเจนและอ่านง่ายสำหรับผู้สูงอายุ -->
+    <link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@400;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Sarabun', sans-serif;
+            background-color: #f3f4f6;
+        }
+        /* สไตล์กรอบโทรศัพท์ให้เหมือน Wireframe คมชัด */
+        .phone-frame {
+            border: 8px solid #111827;
+            border-radius: 36px;
+            box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.2), 0 10px 10px -5px rgba(0, 0, 0, 0.1);
+            background-color: #ffffff;
+            overflow: hidden;
+            position: relative;
+        }
+        /* ปุ่มสไตล์ Wireframe คอนทราสต์สูง กดแล้วมีมิติ */
+        .wf-btn {
+            border: 3px solid #111827;
+            transition: all 0.1s ease-in-out;
+            user-select: none;
+            -webkit-tap-highlight-color: transparent;
+        }
+        .wf-btn:active {
+            transform: translateY(3px);
+            background-color: #e5e7eb;
+        }
+        .wf-btn-dark {
+            background-color: #111827;
+            color: #ffffff;
+            border: 3px solid #111827;
+            transition: all 0.1s ease-in-out;
+        }
+        .wf-btn-dark:active {
+            transform: translateY(3px);
+            background-color: #374151;
+        }
+        /* แอนิเมชันสำหรับกระดิ่งแจ้งเตือน */
+        @keyframes ring {
+            0% { transform: rotate(0); }
+            15% { transform: rotate(15deg); }
+            30% { transform: rotate(-15deg); }
+            45% { transform: rotate(10deg); }
+            60% { transform: rotate(-10deg); }
+            75% { transform: rotate(5deg); }
+            100% { transform: rotate(0); }
+        }
+        .animate-ring {
+            animation: ring 1.2s ease-in-out infinite;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col items-center justify-center p-4">
+
+    <!-- หัวข้อด้านบน -->
+    <div class="text-center mb-4 max-w-md">
+        <h1 class="text-2xl font-extrabold text-gray-900">ต้นแบบแอปช่วยเดินทางด้วยรถเมล์</h1>
+        <p class="text-gray-600 text-sm mt-1">ลองกดปุ่มบนหน้าจอมือถือด้านล่างเพื่อทดสอบการใช้งานจริง</p>
+    </div>
+
+    <!-- กรอบหน้าจอมือถือ -->
+    <div class="phone-frame w-full max-w-[380px] h-[720px] flex flex-col bg-white">
+        
+        <!-- แถบสถานะด้านบน (Status Bar) -->
+        <div class="bg-white px-6 pt-3 pb-2 flex justify-between items-center border-b-2 border-gray-200 text-sm font-bold text-gray-900">
+            <span id="clock">10:30</span>
+            <div class="flex items-center gap-1">
+                <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 20 20"><path d="M2 11a1 1 0 011-1h2a1 1 0 011 1v5a1 1 0 01-1 1H3a1 1 0 01-1-1v-5zM8 7a1 1 0 011-1h2a1 1 0 011 1v9a1 1 0 01-1 1H9a1 1 0 01-1-1V7zM14 4a1 1 0 011-1h2a1 1 0 011 1v12a1 1 0 01-1 1h-2a1 1 0 01-1-1V4z"></path></svg>
+                <span>5G</span>
+                <div class="w-6 h-3 border-2 border-gray-900 rounded-sm ml-1 p-[1px] flex items-center">
+                    <div class="bg-gray-900 h-full w-4/5"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- พื้นที่เนื้อหาหลัก (เปลี่ยนไปตามหน้าจอ) -->
+        <div class="flex-1 flex flex-col relative overflow-y-auto">
+
+            <!-- ================= หน้าจอที่ 1: หน้าแรก ================= -->
+            <div id="screen-1" class="flex-1 flex flex-col justify-between p-6">
+                <div class="text-center mt-8">
+                    <h2 class="text-4xl font-extrabold text-gray-900 leading-tight">
+                        วันนี้จะไปไหนดี?
+                    </h2>
+                </div>
+
+                <div class="flex flex-col gap-6 my-auto">
+                    <!-- ปุ่มค้นหาสายรถเมล์ -->
+                    <button onclick="goToScreen(2)" class="wf-btn w-full py-8 px-4 rounded-2xl bg-white flex flex-col items-center justify-center gap-3 shadow-md">
+                        <svg class="w-16 h-16 text-gray-900" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                            <rect x="4" y="3" width="16" height="15" rx="2" ry="2"></rect>
+                            <path d="M4 11h16M8 18v3M16 18v3M8 14h.01M16 14h.01"></path>
+                        </svg>
+                        <span class="text-3xl font-extrabold text-gray-900">ค้นหาสายรถเมล์</span>
+                    </button>
+
+                    <!-- ปุ่มสายที่ใช้ประจำ -->
+                    <button onclick="selectFavoriteBus()" class="wf-btn w-full py-8 px-4 rounded-2xl bg-white flex flex-col items-center justify-center gap-3 shadow-md">
+                        <svg class="w-16 h-16 text-gray-900" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                            <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon>
+                        </svg>
+                        <span class="text-3xl font-extrabold text-gray-900">สายที่ใช้ประจำ</span>
+                    </button>
+                </div>
+
+                <div class="text-center text-gray-500 font-semibold text-base pb-2">
+                    หน้าจอที่ 1: หน้าแรก (เมนูน้อย กดง่าย)
+                </div>
+            </div>
+
+            <!-- ================= หน้าจอที่ 2: พิมพ์เลขสาย ================= -->
+            <div id="screen-2" class="hidden flex-1 flex flex-col p-4">
+                <!-- แถบนำทางด้านบน -->
+                <div class="flex items-center justify-between mb-3">
+                    <button onclick="goToScreen(1)" class="wf-btn px-4 py-2 rounded-xl text-xl font-bold flex items-center gap-1 bg-white">
+                        <span>←</span> กลับ
+                    </button>
+                    <span class="text-xl font-extrabold text-gray-900">พิมพ์เลขสาย</span>
+                    <div class="w-16"></div>
+                </div>
+
+                <!-- ช่องแสดงเลขสายขนาดใหญ่ -->
+                <div class="border-4 border-gray-900 rounded-2xl bg-gray-50 p-4 mb-3 flex flex-col items-center justify-center min-h-[100px]">
+                    <span class="text-sm font-bold text-gray-500 mb-1">เลขสายรถเมล์ที่เลือก</span>
+                    <div id="bus-input-display" class="text-5xl font-extrabold text-gray-900 tracking-wider min-h-[56px]">
+                        8
+                    </div>
+                    <div id="bus-preview-hint" class="text-sm font-bold text-gray-600 mt-1 text-center">
+                        เช่น 8, 40, 104
+                    </div>
+                </div>
+
+                <!-- ข้อความแจ้งเตือนกรณีไม่ได้พิมพ์เลขสาย -->
+                <div id="input-error" class="hidden text-center text-red-600 font-bold text-lg mb-2">
+                    กรุณากดเลขสายรถเมล์ก่อนครับ
+                </div>
+
+                <!-- แป้นตัวเลขขนาดใหญ่ (0-9, ขีดกลาง -, ลบ) -->
+                <div class="grid grid-cols-3 gap-2.5 flex-1 mb-3">
+                    <button onclick="appendKey('1')" class="wf-btn rounded-xl text-4xl font-extrabold bg-white">1</button>
+                    <button onclick="appendKey('2')" class="wf-btn rounded-xl text-4xl font-extrabold bg-white">2</button>
+                    <button onclick="appendKey('3')" class="wf-btn rounded-xl text-4xl font-extrabold bg-white">3</button>
+                    
+                    <button onclick="appendKey('4')" class="wf-btn rounded-xl text-4xl font-extrabold bg-white">4</button>
+                    <button onclick="appendKey('5')" class="wf-btn rounded-xl text-4xl font-extrabold bg-white">5</button>
+                    <button onclick="appendKey('6')" class="wf-btn rounded-xl text-4xl font-extrabold bg-white">6</button>
+                    
+                    <button onclick="appendKey('7')" class="wf-btn rounded-xl text-4xl font-extrabold bg-white">7</button>
+                    <button onclick="appendKey('8')" class="wf-btn rounded-xl text-4xl font-extrabold bg-white">8</button>
+                    <button onclick="appendKey('9')" class="wf-btn rounded-xl text-4xl font-extrabold bg-white">9</button>
+                    
+                    <!-- ปุ่มขีดกลาง "-" สำหรับสายรถเมล์แบบ 4-9, 2-36 -->
+                    <button onclick="appendKey('-')" class="wf-btn rounded-xl bg-gray-100 flex flex-col items-center justify-center leading-none">
+                        <span class="text-5xl font-extrabold">-</span>
+                        <span class="text-sm font-bold mt-1">ขีด</span>
+                    </button>
+                    <button onclick="appendKey('0')" class="wf-btn rounded-xl text-4xl font-extrabold bg-white">0</button>
+                    <!-- ปุ่มลบ -->
+                    <button onclick="deleteKey()" class="wf-btn rounded-xl bg-gray-100 flex flex-col items-center justify-center leading-none">
+                        <span class="text-3xl font-extrabold">⌫</span>
+                        <span class="text-sm font-bold mt-1">ลบ</span>
+                    </button>
+                </div>
+
+                <!-- แถวปุ่มตัวอักษรพิเศษสำหรับสายรถเมล์ (ก, E, L, R, X) -->
+                <div class="grid grid-cols-5 gap-2 mb-3">
+                    <button onclick="appendKey('ก')" class="wf-btn rounded-xl py-2.5 text-2xl font-extrabold bg-gray-100">ก</button>
+                    <button onclick="appendKey('E')" class="wf-btn rounded-xl py-2.5 text-2xl font-extrabold bg-gray-100">E</button>
+                    <button onclick="appendKey('L')" class="wf-btn rounded-xl py-2.5 text-2xl font-extrabold bg-gray-100">L</button>
+                    <button onclick="appendKey('R')" class="wf-btn rounded-xl py-2.5 text-2xl font-extrabold bg-gray-100">R</button>
+                    <button onclick="appendKey('X')" class="wf-btn rounded-xl py-2.5 text-2xl font-extrabold bg-gray-100">X</button>
+                </div>
+
+                <!-- ปุ่มค้นหาขนาดใหญ่ด้านล่าง -->
+                <div class="grid grid-cols-5 gap-2">
+                    <button onclick="startVoiceSearch()" id="voice-search-btn" class="wf-btn col-span-2 py-4 rounded-2xl bg-yellow-300 text-gray-900 text-xl font-extrabold flex flex-col items-center justify-center leading-tight shadow-md">
+                        <svg class="w-7 h-7 mb-0.5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                            <path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"></path>
+                            <path d="M19 10v2a7 7 0 0 1-14 0v-2"></path>
+                            <line x1="12" y1="19" x2="12" y2="23"></line>
+                            <line x1="8" y1="23" x2="16" y2="23"></line>
+                        </svg>
+                        <span>พูดเลขสาย</span>
+                    </button>
+                    <button onclick="searchBus()" class="wf-btn-dark col-span-3 py-4 rounded-2xl text-3xl font-extrabold flex items-center justify-center gap-2 shadow-lg">
+                        <svg class="w-8 h-8" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24">
+                            <circle cx="11" cy="11" r="8"></circle>
+                            <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+                        </svg>
+                        ค้นหา
+                    </button>
+                </div>
+            </div>
+
+            <!-- ================= หน้าจอที่ 3: รถกำลังจะมาถึง ================= -->
+            <div id="screen-3" class="hidden flex-1 flex flex-col p-4">
+                <!-- แถบนำทางด้านบน -->
+                <div class="flex items-center justify-between mb-2">
+                    <button onclick="goToScreen(2)" class="wf-btn px-4 py-2 rounded-xl text-xl font-bold flex items-center gap-1 bg-white">
+                        <span>←</span> กลับ
+                    </button>
+                    <div class="border-3 border-gray-900 bg-gray-100 px-4 py-1 rounded-xl text-center">
+                        <span id="display-bus-number" class="text-2xl font-extrabold text-gray-900">สาย 8</span>
+                    </div>
+                    <button id="fav-toggle-btn" onclick="toggleFavorite()" class="wf-btn px-3 py-2 rounded-xl bg-white flex items-center gap-1 text-base font-extrabold" title="บันทึกเป็นสายที่ใช้ประจำ">
+                        <svg id="fav-star-icon" class="w-6 h-6 text-gray-900" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                            <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon>
+                        </svg>
+                    </button>
+                </div>
+
+                <!-- ข้อมูลผู้ให้บริการและชื่อเส้นทาง (ดึงจาก Database) -->
+                <div class="text-center mb-3">
+                    <span id="display-operator" class="inline-block bg-gray-900 text-white text-sm font-bold px-3 py-0.5 rounded-full mb-1">
+                        Thai Smile Bus (TSB)
+                    </span>
+                    <div id="display-route-name" class="text-lg font-extrabold text-gray-900 leading-tight">
+                        แฮปปี้แลนด์ - สะพานพุทธ
+                    </div>
+                    <!-- ป้ายแจ้งเตือนรถเสริม / เต็มระยะ -->
+                    <div id="status-badges" class="mt-2 flex flex-wrap justify-center gap-1.5">
+                        <div id="display-short-turn" class="inline-flex items-center gap-1.5 px-3 py-1 rounded-xl text-sm font-extrabold border-2 border-green-700 bg-green-100 text-green-900">
+                            <span>✓</span> รถวิ่งเต็มระยะ (ถึงปลายทาง)
+                        </div>
+                        <div id="display-all-night" class="hidden inline-flex items-center gap-1 px-3 py-1 rounded-xl text-sm font-extrabold border-2 border-indigo-800 bg-indigo-100 text-indigo-900">
+                            <span>🌙</span> 24 ชม.
+                        </div>
+                    </div>
+                </div>
+
+                <!-- กล่องแสดงเวลาที่คาดว่าจะมาถึง (ETA) ขนาดใหญ่ -->
+                <div class="border-4 border-gray-900 rounded-2xl bg-yellow-100 p-4 mb-3 text-center">
+                    <div class="text-base font-bold text-gray-800">กำลังจะมาถึงในอีก</div>
+                    <div class="text-6xl font-extrabold text-gray-900 leading-none my-1">
+                        <span id="eta-minutes">5</span> <span class="text-3xl">นาที</span>
+                    </div>
+                </div>
+
+                <!-- ปุ่มฟังข้อมูลสายนี้และปุ่มไปหน้าแจ้งเตือน -->
+                <div class="grid grid-cols-2 gap-2 mb-3">
+                    <button onclick="speakBusInfo()" class="wf-btn py-3 px-2 rounded-xl bg-yellow-300 text-gray-900 text-lg font-extrabold flex items-center justify-center gap-1">
+                        🔊 ฟังข้อมูลสายนี้
+                    </button>
+                    <button onclick="goToScreen(4)" class="wf-btn-dark py-3 px-2 rounded-xl text-lg font-extrabold flex items-center justify-center gap-1">
+                        🔔 แจ้งเตือนเมื่อใกล้ถึง
+                    </button>
+                </div>
+
+                <!-- รายการป้ายที่ผ่าน -->
+                <div class="border-2 border-gray-900 rounded-2xl bg-gray-50 p-3 flex-1 overflow-y-auto mb-3">
+                    <div class="text-sm font-extrabold text-gray-700 mb-2">ป้ายที่ผ่าน:</div>
+                    <div id="stops-list" class="space-y-2 text-base font-bold text-gray-900">
+                        <!-- ป้ายรถเมล์จะถูกสร้างอัตโนมัติจาก JavaScript -->
+                    </div>
+                </div>
+
+                <!-- ปุ่มร้องเรียนด่วน / แจ้งรถไม่จอด (กดง่ายใน 1 แตะ) -->
+                <button onclick="openReportModal()" class="wf-btn w-full py-3 px-4 rounded-2xl bg-red-50 border-red-700 text-red-900 text-lg font-extrabold flex items-center justify-center gap-2">
+                    <svg class="w-6 h-6 text-red-700" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                        <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"></path>
+                        <line x1="12" y1="9" x2="12" y2="13"></line>
+                        <line x1="12" y1="17" x2="12.01" y2="17"></line>
+                    </svg>
+                    แจ้งรถไม่จอด / ร้องเรียนด่วน
+                </button>
+            </div>
+
+            <!-- ================= หน้าจอที่ 4: แจ้งเตือน ================= -->
+            <div id="screen-4" class="hidden flex-1 flex flex-col justify-between p-6 text-center">
+                <div class="mt-4">
+                    <span class="inline-block border-2 border-gray-900 bg-gray-100 px-4 py-1 rounded-full text-lg font-extrabold">
+                        แจ้งเตือนสำคัญ
+                    </span>
+                </div>
+
+                <!-- ไอคอนรถเมล์สั่นเตือนและข้อความใหญ่ -->
+                <div class="my-auto flex flex-col items-center">
+                    <div class="w-28 h-28 border-4 border-gray-900 rounded-full flex items-center justify-center mb-6 bg-gray-50 animate-ring">
+                        <svg class="w-16 h-16 text-gray-900" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                            <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"></path>
+                            <path d="M13.73 21a2 2 0 0 1-3.46 0"></path>
+                        </svg>
+                    </div>
+                    <h2 id="alert-title" class="text-4xl font-extrabold text-gray-900 leading-tight mb-3">
+                        รถสาย 8<br>ใกล้ถึงแล้ว!
+                    </h2>
+                    <p class="text-xl font-bold text-gray-700">
+                        กรุณาเตรียมตัวขึ้นรถที่ป้าย
+                    </p>
+                </div>
+
+                <!-- ปุ่มใหญ่ 2 ปุ่ม -->
+                <div class="flex flex-col gap-4 mb-2">
+                    <button onclick="speakAlert()" class="wf-btn w-full py-5 rounded-2xl bg-gray-100 text-3xl font-extrabold flex items-center justify-center gap-3">
+                        <svg class="w-9 h-9" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                            <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+                            <path d="M19.07 4.93a10 10 0 0 1 0 14.14M15.54 8.46a5 5 0 0 1 0 7.07"></path>
+                        </svg>
+                        ฟังเสียงบอก
+                    </button>
+
+                    <button onclick="goToScreen(1)" class="wf-btn-dark w-full py-5 rounded-2xl text-3xl font-extrabold flex items-center justify-center gap-3">
+                        <svg class="w-8 h-8" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                            <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path>
+                            <polyline points="9 22 9 12 15 12 15 22"></polyline>
+                        </svg>
+                        กลับหน้าแรก
+                    </button>
+                </div>
+            </div>
+
+            <!-- ================= หน้าจอสายที่ใช้ประจำ ================= -->
+            <div id="screen-favorites" class="hidden flex-1 flex flex-col p-4">
+                <div class="flex items-center justify-between mb-4">
+                    <button onclick="goToScreen(1)" class="wf-btn px-4 py-2 rounded-xl text-xl font-bold flex items-center gap-1 bg-white">
+                        <span>←</span> กลับ
+                    </button>
+                    <span class="text-xl font-extrabold text-gray-900">สายที่ใช้ประจำ</span>
+                    <div class="w-16"></div>
+                </div>
+                <div id="favorites-list" class="flex-1 flex flex-col gap-3 overflow-y-auto">
+                    <!-- รายการสายที่ใช้ประจำจะถูกสร้างอัตโนมัติจาก JavaScript -->
+                </div>
+                <button onclick="goToScreen(2)" class="wf-btn-dark w-full py-4 rounded-2xl text-2xl font-extrabold mt-3 flex items-center justify-center gap-2">
+                    <span>+</span> ค้นหาเพื่อเพิ่มสายใหม่
+                </button>
+            </div>
+
+            <!-- ================= หน้าต่างร้องเรียนด่วน (Modal) ================= -->
+            <div id="report-modal" class="hidden absolute inset-0 bg-black/60 z-50 flex items-center justify-center p-4">
+                <div class="bg-white border-4 border-gray-900 rounded-3xl p-5 w-full shadow-2xl">
+                    <h3 id="report-modal-title" class="text-2xl font-extrabold text-gray-900 text-center mb-1">
+                        แจ้งปัญหาด่วน
+                    </h3>
+                    <p id="report-bus-label" class="text-center text-base font-bold text-gray-600 mb-4">
+                        เลือกปัญหาที่พบสำหรับสาย 8
+                    </p>
+                    <div id="report-options" class="flex flex-col gap-3">
+                        <button onclick="submitQuickReport('โบกแล้วไม่จอด')" class="wf-btn w-full py-3.5 rounded-2xl bg-red-100 text-red-900 text-xl font-extrabold">
+                            🚫 โบกแล้วไม่จอด
+                        </button>
+                        <button onclick="submitQuickReport('ตัดระยะเสริมกะทันหัน')" class="wf-btn w-full py-3.5 rounded-2xl bg-orange-100 text-orange-900 text-xl font-extrabold">
+                            ↩️ ตัดระยะเสริมไม่แจ้งล่วงหน้า
+                        </button>
+                        <button onclick="submitQuickReport('ขับรถอันตราย / ประมาท')" class="wf-btn w-full py-3.5 rounded-2xl bg-yellow-100 text-yellow-900 text-xl font-extrabold">
+                            ⚠️ ขับรถอันตราย
+                        </button>
+                        <button onclick="closeReportModal()" class="wf-btn w-full py-3 rounded-2xl bg-gray-100 text-gray-900 text-lg font-extrabold mt-1">
+                            ยกเลิก
+                        </button>
+                    </div>
+                    <div id="report-success" class="hidden text-center py-4">
+                        <div class="text-5xl mb-2">✅</div>
+                        <div class="text-2xl font-extrabold text-green-800 mb-1">ส่งเรื่องร้องเรียนแล้ว</div>
+                        <div id="report-success-detail" class="text-base font-bold text-gray-700 mb-4"></div>
+                        <button onclick="closeReportModal()" class="wf-btn-dark w-full py-3 rounded-2xl text-xl font-extrabold">
+                            ตกลง
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+
+        <!-- แถบ Home Indicator ด้านล่าง -->
+        <div class="py-2 flex justify-center bg-white">
+            <div class="w-32 h-1.5 bg-gray-900 rounded-full"></div>
+        </div>
+    </div>
+
+    <!-- ปุ่มลัดด้านล่างสำหรับสลับดูหน้าจอได้ทันที (อยู่นอกจอมือถือ) -->
+    <div class="mt-5 flex flex-wrap justify-center gap-2 max-w-md">
+        <span class="text-sm font-bold text-gray-600 w-full text-center mb-1">ปุ่มลัดเปลี่ยนหน้าจอ (สำหรับผู้ทดสอบ):</span>
+        <button onclick="goToScreen(1)" class="px-3 py-1.5 bg-white border-2 border-gray-900 rounded-lg text-sm font-bold hover:bg-gray-100">1. หน้าแรก</button>
+        <button onclick="goToScreen(2)" class="px-3 py-1.5 bg-white border-2 border-gray-900 rounded-lg text-sm font-bold hover:bg-gray-100">2. พิมพ์เลขสาย</button>
+        <button onclick="goToScreen(3)" class="px-3 py-1.5 bg-white border-2 border-gray-900 rounded-lg text-sm font-bold hover:bg-gray-100">3. กำลังมาถึง</button>
+        <button onclick="goToScreen(4)" class="px-3 py-1.5 bg-white border-2 border-gray-900 rounded-lg text-sm font-bold hover:bg-gray-100">4. แจ้งเตือน</button>
+    </div>
+
+    <script>
+        // ตัวแปรเก็บเลขสายรถเมล์ที่ผู้ใช้พิมพ์
+        let currentBusNumber = "8";
+
+        // ฐานข้อมูลจำลองสายรถเมล์ (ตัวอย่างโครงสร้าง JSON สำหรับต่อยอดเป็น 269 สาย ขสมก. และ TSB)
+        const busDatabase = {
+            "8": {
+                operator: "Thai Smile Bus (TSB) / เลขใหม่ 2-38",
+                route: "แฮปปี้แลนด์ - สะพานพุทธ",
+                eta: 5,
+                stops: ["วัดสระเกศ", "แยกหลานหลวง", "ตลาดโบ๊เบ๊", "ยมราช (ป้ายของคุณ)"]
+            },
+            "40": {
+                operator: "Thai Smile Bus (TSB) / เลขใหม่ 4-39",
+                route: "สายใต้ใหม่ -  สถานีขนส่งเอกมัย",
+                eta: 3,
+                stops: ["เซ็นทรัลปิ่นเกล้า", "สะพานปิ่นเกล้า", "สามย่าน", "เพลินจิต (ป้ายของคุณ)"]
+            },
+            "29": {
+                operator: "Thai Smile Bus (TSB) / เลขใหม่ 1-1",
+                route: "บางเขน - หัวลำโพง",
+                eta: 7,
+                stops: ["บางเขน", "จตุจักร", "อนุสาวรีย์ชัยฯ", "หัวลำโพง (ป้ายของคุณ)"]
+            },
+            "511": {
+                operator: "ขสมก. (BMTA) / เลขใหม่ 3-22E (ทางด่วน)",
+                route: "ปากน้ำ - สายใต้ใหม่",
+                eta: 4,
+                stops: ["ปากน้ำ", "อิมพิเรียลสำโรง", "ทางด่วนบางนา", "ยมราช (ป้ายของคุณ)", "สายใต้ใหม่"]
+            },
+            "510": {
+                operator: "ขสมก. (BMTA) / เลขใหม่ 1-19",
+                route: "ม.ธรรมศาสตร์ รังสิต - อนุสาวรีย์ชัยฯ",
+                eta: 6,
+                stops: ["หลักสี่", "ม.เกษตรศาสตร์", "ห้าแยกลาดพร้าว", "อนุสาวรีย์ชัยฯ (ป้ายของคุณ)"]
+            },
+            "104": {
+                operator: "Thai Smile Bus (TSB) / เลขใหม่ 2-16",
+                route: "ปากเกร็ด - สถานีขนส่งผู้โดยสารกรุงเทพ (จตุจักร)",
+                eta: 4,
+                stops: ["แคราย", "ม.เกษตรศาสตร์", "ห้าแยกลาดพร้าว", "หมอชิต 2 (ป้ายของคุณ)"]
+            },
+            "26": {
+                operator: "ขสมก. (BMTA) / เลขใหม่ 1-36",
+                route: "หมอชิต 2 - มีนบุรี",
+                eta: 5,
+                stops: ["หมอชิต 2", "วัดพระศรีมหาธาตุ", "แฟชั่นไอส์แลนด์", "มีนบุรี (ป้ายของคุณ)"]
+            },
+            "134": {
+                operator: "ขสมก. (BMTA) / เลขใหม่ 2-20",
+                route: "หมู่บ้านบัวทองเคหะ - สถานีขนส่งผู้โดยสารกรุงเทพ (จตุจักร)",
+                eta: 6,
+                stops: ["บางใหญ่", "เซ็นทรัลเวสต์เกต", "เดอะมอลล์งามวงศ์วาน", "หมอชิต 2 (ป้ายของคุณ)"]
+            },
+            "168": {
+                operator: "ขสมก. (BMTA) / เลขใหม่ 1-50",
+                route: "สวนสยาม - อนุสาวรีย์ชัยสมรภูมิ",
+                eta: 4,
+                stops: ["ม.รามคำแหง", "พระราม 9", "ดินแดง", "อนุสาวรีย์ชัยฯ (ป้ายของคุณ)"]
+            },
+            "1-62": {
+                operator: "Thai Smile Bus (TSB)",
+                route: "มีนบุรี - กระทรวงพาณิชย์",
+                eta: 7,
+                stops: ["แยกมีนบุรี", "ตลาดปัฐวิกรณ์", "ม.เกษตรศาสตร์ (ประตูงามวงศ์วาน 1)", "เดอะมอลล์งามวงศ์วาน", "กระทรวงพาณิชย์ (ป้ายของคุณ)"]
+            },
+            "522": {
+                operator: "ขสมก. (BMTA) / เลขใหม่ 1-22E",
+                route: "รังสิต - อนุสาวรีย์ชัยฯ (ทางด่วน)",
+                eta: 3,
+                stops: ["สะพานใหม่", "ม.เกษตรศาสตร์", "งามวงศ์วาน", "อนุสาวรีย์ชัยฯ (ป้ายของคุณ)"]
+            },
+            "34": {
+                operator: "Thai Smile Bus (TSB) / เลขใหม่ 1-3",
+                route: "บางเขน - หัวลำโพง",
+                eta: 6,
+                stops: ["สะพานควาย", "อนุสาวรีย์ชัยฯ", "สยาม", "หัวลำโพง (ป้ายของคุณ)"]
+            },
+            "24": {
+                operator: "ขสมก. (BMTA) / เลขใหม่ 2-39",
+                route: "ประชานิเวศน์ 3 - จุฬา",
+                shortTurn: "ถึงแค่อนุสาวรีย์ชัยฯ",
+                eta: 5,
+                stops: ["พงษ์เพชร", "ม.เกษตรศาสตร์", "ห้าแยกลาดพร้าว", "อนุสาวรีย์ชัยฯ (ป้ายของคุณ)"]
+            },
+            // === สาย ขสมก. ที่เพิ่มใหม่ ===
+            "107": {
+                operator: "ขสมก. (BMTA) / เลขใหม่ 1-12E",
+                route: "อู่บางเขน - คลองเตย (ทางด่วน)",
+                eta: 6,
+                stops: ["วัดพระศรีมหาธาตุ", "ม.เกษตรศาสตร์", "ดินแดง", "คลองเตย (ป้ายของคุณ)"]
+            },
+            "129": {
+                operator: "ขสมก. (BMTA) / เลขใหม่ 1-14E",
+                route: "อู่บางเขน - สำโรง (ทางด่วน)",
+                eta: 4,
+                stops: ["เซ็นทรัลลาดพร้าว", "ทางด่วนดินแดง", "แยกบางนา", "สำโรง (ป้ายของคุณ)"]
+            },
+            "206": {
+                operator: "ขสมก. (BMTA) / เลขใหม่ 3-30",
+                route: "อู่บางเขน - เมกาบางนา",
+                eta: 5,
+                stops: ["อู่บางเขน", "ม.เกษตรศาสตร์", "ซีคอนสแควร์", "เมกาบางนา (ป้ายของคุณ)"]
+            },
+            "59": {
+                operator: "ขสมก. (BMTA) / เลขใหม่ 1-8",
+                route: "รังสิต - สนามหลวง",
+                eta: 7,
+                stops: ["ดอนเมือง", "วัดพระศรีมหาธาตุ", "อนุสาวรีย์ชัยฯ", "สนามหลวง (ป้ายของคุณ)"]
+            },
+            "63": {
+                operator: "ขสมก. (BMTA) / เดิม",
+                route: "MRT พระนั่งเกล้า - อนุสาวรีย์ชัยสมรภูมิ",
+                shortTurn: "ถึงแค่เซ็นทรัลลาดพร้าว",
+                eta: 5,
+                stops: ["วัดทินนกร", "เดอะมอลล์งามวงศ์วาน", "ม.เกษตรศาสตร์", "อนุสาวรีย์ชัยฯ (ป้ายของคุณ)"]
+            },
+            "178": {
+                operator: "ขสมก. (BMTA) / เลขใหม่ 2-50",
+                route: "แฮปปี้แลนด์ - เซ็นทรัลลาดพร้าว",
+                eta: 6,
+                stops: ["แฮปปี้แลนด์", "นวลจันทร์", "โชคชัย 4", "เซ็นทรัลลาดพร้าว (ป้ายของคุณ)"]
+            },
+            "543ก": {
+                operator: "ขสมก. (BMTA) / เลขใหม่ 1-34",
+                route: "อู่บางเขน - ท่าน้ำนนทบุรี",
+                eta: 4,
+                stops: ["วัดพระศรีมหาธาตุ", "ม.เกษตรศาสตร์", "เดอะมอลล์งามวงศ์วาน", "ท่าน้ำนนทบุรี (ป้ายของคุณ)"]
+            },
+            "138": {
+                operator: "ขสมก. (BMTA) / เลขใหม่ 4-22E (ทางด่วน)",
+                route: "หมอชิต 2 - อู่ราชประชา",
+                eta: 5,
+                stops: ["หมอชิต 2", "ทางด่วนดินแดง", "สุขสวัสดิ์", "อู่ราชประชา (ป้ายของคุณ)"]
+            },
+            "140": {
+                operator: "Thai Smile Bus (TSB) / เลขใหม่ 4-23E (ทางด่วน)",
+                route: "อนุสาวรีย์ชัยสมรภูมิ - แสมดำ",
+                eta: 5,
+                stops: ["อนุสาวรีย์ชัยสมรภูมิ", "ประตูน้ำ", "ทางด่วนพระราม 2", "แสมดำ (ป้ายของคุณ)"]
+            },
+            "36": {
+                operator: "ขสมก. (BMTA) / เลขใหม่ 2-40",
+                route: "อู่พระราม 9 - สี่พระยา",
+                eta: 4,
+                stops: ["อู่พระราม 9", "อนุสาวรีย์ชัยสมรภูมิ", "มาบุญครอง (MBK)", "สี่พระยา (ป้ายของคุณ)"]
+            },
+            "62": {
+                operator: "ขสมก. (BMTA) / เลขใหม่ 3-42",
+                route: "อนุสาวรีย์ชัยสมรภูมิ - สาธุประดิษฐ์",
+                eta: 5,
+                stops: ["อนุสาวรีย์ชัยสมรภูมิ", "ประตูน้ำ", "One Bangkok", "สาธุประดิษฐ์ (ป้ายของคุณ)"]
+            },
+            "536": {
+                operator: "ขสมก. (BMTA) / เลขใหม่ 3-24E (ทางด่วน)",
+                route: "หมอชิต 2 - ฟาร์มจระเข้สมุทรปราการ",
+                eta: 5,
+                stops: ["หมอชิต 2", "อนุสาวรีย์ชัยสมรภูมิ", "ทางด่วนบางนา", "ฟาร์มจระเข้สมุทรปราการ (ป้ายของคุณ)"]
+            },
+            "514": {
+                operator: "ขสมก. (BMTA) / เลขใหม่ 1-54",
+                route: "สวนลุมพินี - มีนบุรี",
+                eta: 5,
+                stops: ["สวนลุมพินี", "ประตูน้ำ", "ลาดพร้าว", "มีนบุรี (ป้ายของคุณ)"]
+            },
+            "76": {
+                operator: "ขสมก. (BMTA) / เลขใหม่ 4-14",
+                route: "แสมดำ - ประตูน้ำ",
+                allNight: true,
+                eta: 6,
+                stops: ["แสมดำ", "วงเวียนใหญ่", "สีลม", "ประตูน้ำ (ป้ายของคุณ)"]
+            },
+            "50": {
+                operator: "ขสมก. (BMTA) / เลขใหม่ 2-7",
+                route: "สวนลุมพินี - พระราม 7",
+                eta: 5,
+                stops: ["สวนลุมพินี", "อนุสาวรีย์ชัยสมรภูมิ", "เตาปูน", "พระราม 7 (ป้ายของคุณ)"]
+            },
+            "2-28": {
+                operator: "ขสมก. (BMTA)",
+                route: "สวนลุมพินี - บางบัวทอง",
+                eta: 6,
+                stops: ["สวนลุมพินี", "สะพานซังฮี้", "แคราย", "บางบัวทอง (ป้ายของคุณ)"]
+            },
+            "4-33E": {
+                operator: "ขสมก. (BMTA) / ทางด่วน",
+                route: "หมอชิต 2 - ท่าน้ำพระประแดง",
+                eta: 5,
+                stops: ["หมอชิต 2", "ห้าแยกลาดพร้าว", "ทางด่วนสุขสวัสดิ์", "ท่าน้ำพระประแดง (ป้ายของคุณ)"]
+            },
+            // === สาย Thai Smile Bus (TSB) ที่เพิ่มใหม่ ===
+            "126": {
+                operator: "Thai Smile Bus (TSB) / เลขใหม่ 1-13",
+                route: "ศูนย์ราชการฯ แจ้งวัฒนะ - คลองตัน",
+                eta: 5,
+                stops: ["หลักสี่", "ม.เกษตรศาสตร์", "รัชโยธิน", "คลองตัน (ป้ายของคุณ)"]
+            },
+            "524": {
+                operator: "Thai Smile Bus (TSB) / เลขใหม่ 1-23",
+                route: "หลักสี่ - สายใต้ใหม่",
+                eta: 6,
+                stops: ["หลักสี่", "ม.เกษตรศาสตร์ (ประตูพหลโยธิน)", "สะพานควาย", "สายใต้ใหม่ (ป้ายของคุณ)"]
+            },
+            "545": {
+                operator: "Thai Smile Bus (TSB) / เลขใหม่ 2-26",
+                route: "ท่าน้ำนนทบุรี - พัฒนาการ",
+                eta: 4,
+                stops: ["ท่าน้ำนนทบุรี", "ม.เกษตรศาสตร์", "ม.รามคำแหง", "พัฒนาการ (ป้ายของคุณ)"]
+            },
+            "2-17L": {
+                operator: "Thai Smile Bus (TSB) / วนซ้าย",
+                route: "วงกลมบางซื่อ - มหาวิทยาลัยเกษตรศาสตร์",
+                eta: 5,
+                stops: ["สถานีบางซื่อ", "ซอยประดิพัทธ์", "เซ็นทรัลลาดพร้าว", "ม.เกษตรศาสตร์ (ป้ายของคุณ)"]
+            },
+            "2-17R": {
+                operator: "Thai Smile Bus (TSB) / วนขวา",
+                route: "วงกลมบางซื่อ - มหาวิทยาลัยเกษตรศาสตร์",
+                eta: 5,
+                stops: ["อนุสาวรีย์ชัยฯ", "อารีย์", "จตุจักร", "หมอชิต 2 (ป้ายของคุณ)"]
+            },
+            "77": {
+                operator: "Thai Smile Bus (TSB) / เลขใหม่ 3-45",
+                route: "เซ็นทรัลพระราม 3 - กรุงเทพอภิวัฒน์",
+                eta: 4,
+                stops: ["สีลม", "ประตูน้ำ", "อนุสาวรีย์ชัยฯ", "กรุงเทพอภิวัฒน์ (ป้ายของคุณ)"]
+            },
+            "185": {
+                operator: "ขสมก. (BMTA) / เลขใหม่ 1-16",
+                route: "แยกลำลูกกา - พระราม 9",
+                eta: 10,
+                stops: ["BTS แยก คปอ.", "ม.ราชภัฏพระนคร", "SCB Park Plaza", "เซ็นทรัลพระราม 9 (ป้ายของคุณ)"]
+            },
+            // === ข้อมูล 52 สาย จากตาราง สนข. ===
+            "1-29": {
+                operator: "ขสมก. (BMTA)",
+                route: "บางเขน-มหาวิทยาลัยรามคำแหง",
+                eta: 5,
+                stops: ["บางเขน", "ป้ายกลางทาง 1", "ป้ายกลางทาง 2", "มหาวิทยาลัยรามคำแหง (ป้ายของคุณ)"]
+            },
+            "34E": { 
+                operator: "Thai Smile Bus (TSB) / เลขใหม่ 1-2E",
+                route: "รังสิต-หัวลำโพง (ทางด่วน)", 
+                eta: 5,
+                stops: ["รังสิต", "รามอินทรา", "อนุสาวรีย์ชัยสมรภูมิ (เกาะดินแดง)", "หัวลำโพง (ป้ายของคุณ)"]
+            },
+            "1-31": { operator: "Thai Smile Bus (TSB)", route: "ศูนย์ราชการแจ้งวัฒนะ-คลองหลวง", eta: 5, stops: ["ศูนย์ราชการแจ้งวัฒนะ", "ป้ายกลางทาง 1", "ป้ายกลางทาง 2", "คลองหลวง (ป้ายของคุณ)"] },
+            "1-32E": { operator: "Thai Smile Bus (TSB)", route: "บางเขน-สถานีรถไฟฟ้าตลาดพลู (ทางด่วน)", eta: 5, stops: ["บางเขน", "ป้ายกลางทาง 1", "ป้ายกลางทาง 2", "สถานีรถไฟฟ้าตลาดพลู (ป้ายของคุณ)"] },
+            "1-33": { operator: "Thai Smile Bus (TSB)", route: "บางเขน-สถานีรถไฟฟ้าบางซื่อ", eta: 5, stops: ["บางเขน", "ป้ายกลางทาง 1", "ป้ายกลางทาง 2", "สถานีรถไฟฟ้าบางซื่อ (ป้ายของคุณ)"] },
+            "1-41": { operator: "Thai Smile Bus (TSB)", route: "เคหะร่มเกล้า-แฮปปี้แลนด์", eta: 5, stops: ["เคหะร่มเกล้า", "ป้ายกลางทาง 1", "ป้ายกลางทาง 2", "แฮปปี้แลนด์ (ป้ายของคุณ)"] },
+            "1-43": { operator: "ขสมก. (BMTA)", route: "มีนบุรี-แฮปปี้แลนด์", eta: 5, stops: ["มีนบุรี", "ป้ายกลางทาง 1", "ป้ายกลางทาง 2", "แฮปปี้แลนด์ (ป้ายของคุณ)"] },
+            "1-49": { operator: "Thai Smile Bus (TSB)", route: "สจล. - แฮปปี้แลนด์", eta: 5, stops: ["สจล.", "ป้ายกลางทาง 1", "ป้ายกลางทาง 2", "แฮปปี้แลนด์ (ป้ายของคุณ)"] },
+            "2-34": { operator: "Thai Smile Bus (TSB)", route: "วงกลมสถานีรถไฟสามเสน-ดินแดง", eta: 5, stops: ["สถานีรถไฟสามเสน", "ป้ายกลางทาง", "ดินแดง", "สถานีรถไฟสามเสน (ป้ายของคุณ)"] },
+            "7X": {
+                operator: "Thai Smile Bus (TSB) / เลขใหม่ 4-36X (รถเสริม)",
+                route: "เอกชัย - เดอะมอลล์บางแค",
+                shortTurn: "ตัดเสริม: เอกชัย - เดอะมอลล์บางแค",
+                eta: 5,
+                stops: ["เอกชัย", "บางบอน", "กาญจนาภิเษก", "เดอะมอลล์บางแค (ป้ายของคุณ)"]
+            },
+            "7": {
+                operator: "Thai Smile Bus (TSB) / เลขใหม่ 4-36",
+                route: "หัวลำโพง - เอกชัย",
+                allNight: true,
+                eta: 5,
+                stops: ["หัวลำโพง", "วงเวียนใหญ่", "เดอะมอลล์บางแค", "เอกชัย (ป้ายของคุณ)"]
+            }
+        };
+
+        // ตารางจับคู่เลขสายปฏิรูป -> เลขสายเดิม เพื่อให้ค้นหาเจอข้อมูลเดียวกันได้ทั้งสองแบบ
+        const busAliases = {
+            "2-38": "8",
+            "4-9": "40",
+            "1-1": "29",
+            "3-55": "511",
+            "1-19": "510",
+            "2-16": "104",
+            "1-36": "26",
+            "2-20": "134",
+            "1-50": "168",
+            "1-22E": "522",
+            "1-3": "34",
+            "2-39": "24",
+            "1-12E": "107",
+            "1-14E": "129",
+            "3-30": "206",
+            "1-8": "59",
+            "2-10E": "63",
+            "2-50": "178",
+            "1-34": "543ก",
+            "4-22E": "138",
+            "4-23E": "140",
+            "2-40": "36",
+            "3-42": "62",
+            "3-24E": "536",
+            "1-54": "514",
+            "4-14": "76",
+            "2-7": "50",
+            "1-13": "126",
+            "1-23": "524",
+            "2-26": "545",
+            "3-45": "77",
+            "1-16": "185",
+            "1-2E": "34E",
+            "4-36X": "7X",
+            "4-36": "7"
+        };
+
+        // ฟังก์ชันสลับหน้าจอ
+        function goToScreen(screenNum) {
+            // ซ่อนทุกหน้าจอ
+            for (let i = 1; i <= 4; i++) {
+                document.getElementById(`screen-${i}`).classList.add('hidden');
+            }
+            const favScreen = document.getElementById('screen-favorites');
+            if (favScreen) favScreen.classList.add('hidden');
+            // แสดงหน้าจอที่เลือก
+            document.getElementById(`screen-${screenNum}`).classList.remove('hidden');
+
+            // อัปเดตข้อมูลสายรถเมล์จาก Database (รองรับการค้นหาทั้งเลขเดิมและเลขปฏิรูป)
+            const busText = currentBusNumber ? currentBusNumber : "8";
+            const lookupKey = busAliases[busText.toUpperCase()] || busText;
+            const busData = busDatabase[lookupKey] || {
+                operator: "ขสมก. / Thai Smile Bus (ข้อมูลจำลอง)",
+                route: `เส้นทางสาย ${busText} (ยังไม่พบในตัวอย่าง)`,
+                eta: Math.floor(Math.random() * 8) + 2,
+                stops: ["ป้ายต้นทาง", "ป้ายกลางทาง 1", "ป้ายกลางทาง 2", "ป้ายของคุณ"]
+            };
+
+            document.getElementById('display-bus-number').textContent = `สาย ${lookupKey}`;
+            document.getElementById('display-operator').textContent = busData.operator;
+            document.getElementById('display-route-name').textContent = busData.route;
+            const etaEl = document.getElementById('eta-minutes');
+            if (etaEl) etaEl.textContent = busData.eta;
+            document.getElementById('alert-title').innerHTML = `รถสาย ${lookupKey}<br>ใกล้ถึงแล้ว!`;
+            updateFavoriteButtonUI(lookupKey);
+
+            // อัปเดตรายการป้ายที่ผ่านในหน้าจอที่ 3
+            const stopsListEl = document.getElementById('stops-list');
+            if (stopsListEl && Array.isArray(busData.stops)) {
+                stopsListEl.innerHTML = busData.stops.map((stop, idx) => `
+                    <div class="flex items-center gap-2">
+                        <span class="w-3 h-3 rounded-full ${idx === busData.stops.length - 1 ? 'bg-red-600' : 'bg-gray-900'} inline-block shrink-0"></span>
+                        <span>${stop}</span>
+                    </div>
+                `).join('');
+            }
+
+            // อัปเดตป้ายสถานะรถเต็มระยะ / รถเสริม (ตัวอย่าง: ถ้ามี shortTurn จะแจ้งเตือนสีส้ม)
+            const shortTurnEl = document.getElementById('display-short-turn');
+            if (shortTurnEl) {
+                if (busData.shortTurn) {
+                    shortTurnEl.className = "inline-flex items-center gap-1.5 px-3 py-1 rounded-xl text-sm font-extrabold border-2 border-orange-700 bg-orange-100 text-orange-900";
+                    shortTurnEl.innerHTML = `<span>⚠️</span> รถเสริม: ${busData.shortTurn}`;
+                } else {
+                    shortTurnEl.className = "inline-flex items-center gap-1.5 px-3 py-1 rounded-xl text-sm font-extrabold border-2 border-green-700 bg-green-100 text-green-900";
+                    shortTurnEl.innerHTML = `<span>✓</span> รถวิ่งเต็มระยะ (ถึงปลายทาง)`;
+                }
+            }
+
+            // อัปเดตป้ายสถานะรถวิ่งตลอด 24 ชม. / ทั้งคืน
+            const allNightEl = document.getElementById('display-all-night');
+            if (allNightEl) {
+                if (busData.allNight) {
+                    allNightEl.classList.remove('hidden');
+                } else {
+                    allNightEl.classList.add('hidden');
+                }
+            }
+        }
+
+        // อัปเดตหน้าจอแสดงเลขสายที่กำลังพิมพ์ในหน้าจอที่ 2
+        function updateInputDisplay() {
+            const display = document.getElementById('bus-input-display');
+            const err = document.getElementById('input-error');
+            if (display) display.textContent = currentBusNumber || "";
+            if (err && currentBusNumber) err.classList.add('hidden');
+        }
+
+        // กดปุ่มตัวเลขหรือตัวอักษรบนแป้นพิมพ์
+        function appendKey(key) {
+            if (currentBusNumber.length < 8) {
+                currentBusNumber += key;
+                updateInputDisplay();
+            }
+        }
+
+        // แปลงเลขสายรถเมล์ให้เป็นคำอ่านทีละหลัก เช่น "140" -> "หนึ่ง สี่ ศูนย์"
+        function formatBusNumberForSpeech(busNum) {
+            const map = {
+                '0': 'ศูนย์', '1': 'หนึ่ง', '2': 'สอง', '3': 'สาม', '4': 'สี่',
+                '5': 'ห้า', '6': 'หก', '7': 'เจ็ด', '8': 'แปด', '9': 'เก้า',
+                '-': 'ขีด', 'E': 'อี', 'L': 'แอล', 'R': 'อาร์', 'X': 'เอ็กซ์', 'ก': 'กอ'
+            };
+            return String(busNum).toUpperCase().split('').map(ch => map[ch] || ch).join(' ');
+        }
+
+        // กดปุ่มลบ
+        function deleteKey() {
+            currentBusNumber = currentBusNumber.slice(0, -1);
+            updateInputDisplay();
+        }
+
+        // กดปุ่มค้นหา
+        function searchBus() {
+            if (!currentBusNumber) {
+                document.getElementById('input-error').classList.remove('hidden');
+                return;
+            }
+            goToScreen(3);
+        }
+
+        // ฟังก์ชันเมื่อกดปุ่มสายที่ใช้ประจำ (เปิดหน้ารายการสายที่ใช้ประจำ)
+        function selectFavoriteBus() {
+            for (let i = 1; i <= 4; i++) {
+                document.getElementById(`screen-${i}`).classList.add('hidden');
+            }
+            document.getElementById('screen-favorites').classList.remove('hidden');
+            renderFavoritesList();
+        }
+
+        // โหลดรายการสายที่ใช้ประจำจาก localStorage (ค่าเริ่มต้นมี 40 และ 8)
+        function getFavorites() {
+            try {
+                const saved = JSON.parse(localStorage.getItem('bus_favorites'));
+                if (Array.isArray(saved)) return saved;
+            } catch (e) {}
+            return ["40", "8"];
+        }
+
+        function saveFavorites(list) {
+            try {
+                localStorage.setItem('bus_favorites', JSON.stringify(list));
+            } catch (e) {}
+        }
+
+        // อัปเดตสีปุ่มรูปดาวบนหน้าจอที่ 3
+        function updateFavoriteButtonUI(busKey) {
+            const star = document.getElementById('fav-star-icon');
+            const btn = document.getElementById('fav-toggle-btn');
+            if (!star || !btn) return;
+            const isFav = getFavorites().includes(busKey);
+            if (isFav) {
+                star.setAttribute('fill', '#111827');
+                btn.classList.add('bg-yellow-300');
+                btn.classList.remove('bg-white');
+            } else {
+                star.setAttribute('fill', 'none');
+                btn.classList.remove('bg-yellow-300');
+                btn.classList.add('bg-white');
+            }
+        }
+
+        // กดปุ่มรูปดาวเพื่อบันทึก/ลบสายที่ใช้ประจำ
+        function toggleFavorite() {
+            const busText = currentBusNumber ? currentBusNumber : "8";
+            const busKey = busAliases[busText.toUpperCase()] || busText;
+            let favs = getFavorites();
+            if (favs.includes(busKey)) {
+                favs = favs.filter(b => b !== busKey);
+            } else {
+                favs.unshift(busKey);
+            }
+            saveFavorites(favs);
+            updateFavoriteButtonUI(busKey);
+        }
+
+        // แสดงรายการสายที่ใช้ประจำในหน้า screen-favorites
+        function renderFavoritesList() {
+            const container = document.getElementById('favorites-list');
+            if (!container) return;
+            const favs = getFavorites();
+            if (favs.length === 0) {
+                container.innerHTML = `<div class="text-center text-gray-500 font-bold text-xl my-auto">ยังไม่มีสายที่ใช้ประจำ<br>กดปุ่มด้านล่างเพื่อค้นหาและกดรูปดาว</div>`;
+                return;
+            }
+            container.innerHTML = favs.map(busKey => {
+                const data = busDatabase[busKey] || { operator: "ไม่ระบุ", route: `เส้นทางสาย ${busKey}`, eta: "-" };
+                return `
+                    <div class="wf-btn rounded-2xl p-4 bg-white flex items-center justify-between gap-2 shadow-sm">
+                        <div class="flex-1 cursor-pointer" onclick="currentBusNumber='${busKey}'; goToScreen(3);">
+                            <div class="text-3xl font-extrabold text-gray-900">สาย ${busKey}</div>
+                            <div class="text-base font-bold text-gray-700">${data.route}</div>
+                        </div>
+                        <button onclick="removeFavorite('${busKey}')" class="px-3 py-2 border-2 border-gray-900 rounded-xl bg-gray-100 text-lg font-extrabold hover:bg-red-100" title="ลบออกจากรายการประจำ">✕</button>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function removeFavorite(busKey) {
+            const favs = getFavorites().filter(b => b !== busKey);
+            saveFavorites(favs);
+            renderFavoritesList();
+        }
+
+        // ฟังก์ชันเปิด/ปิดหน้าต่างร้องเรียนด่วน และส่งเรื่องแบบ 1 แตะ
+        function openReportModal() {
+            const busText = currentBusNumber ? currentBusNumber : "8";
+            const busKey = busAliases[busText.toUpperCase()] || busText;
+            document.getElementById('report-bus-label').textContent = `เลือกปัญหาที่พบสำหรับสาย ${busKey}`;
+            document.getElementById('report-options').classList.remove('hidden');
+            document.getElementById('report-success').classList.add('hidden');
+            document.getElementById('report-modal').classList.remove('hidden');
+        }
+
+        function closeReportModal() {
+            document.getElementById('report-modal').classList.add('hidden');
+        }
+
+        function submitQuickReport(reason) {
+            const busText = currentBusNumber ? currentBusNumber : "8";
+            const busKey = busAliases[busText.toUpperCase()] || busText;
+            document.getElementById('report-options').classList.add('hidden');
+            document.getElementById('report-success').classList.remove('hidden');
+            document.getElementById('report-success-detail').textContent = `ระบบบันทึกปัญหา "${reason}" ของสาย ${busKey} เรียบร้อยแล้ว (ไม่ต้องพิมพ์ข้อความเพิ่ม)`;
+        }
+
+        // ฟังก์ชันอ่านออกเสียงข้อมูลสายรถเมล์บนหน้าจอที่ 3
+        function speakBusInfo() {
+            const busText = currentBusNumber ? currentBusNumber : "8";
+            const displayBusNum = busAliases[busText.toUpperCase()] || busText;
+            const spokenBusText = formatBusNumberForSpeech(displayBusNum);
+            const data = busDatabase[displayBusNum] || { route: `เส้นทางสาย ${displayBusNum}`, eta: 5 };
+            const message = `รถสาย ${spokenBusText} เส้นทาง ${data.route} กำลังจะมาถึงในอีก ${data.eta} นาทีครับ`;
+
+            if ('speechSynthesis' in window) {
+                window.speechSynthesis.cancel();
+                const utterance = new SpeechSynthesisUtterance(message);
+                utterance.lang = 'th-TH';
+                utterance.rate = 0.9;
+                window.speechSynthesis.speak(utterance);
+            }
+        }
+
+        // ฟังก์ชันค้นหาด้วยเสียง (Web Speech API)
+        function startVoiceSearch() {
+            const btn = document.getElementById('voice-search-btn');
+            const hint = document.getElementById('bus-preview-hint');
+            const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+
+            if (!SpeechRecognition) {
+                if (hint) hint.textContent = "เบราว์เซอร์นี้ยังไม่รองรับการค้นหาด้วยเสียงครับ";
+                return;
+            }
+
+            const recognition = new SpeechRecognition();
+            recognition.lang = 'th-TH';
+            recognition.interimResults = false;
+            recognition.maxAlternatives = 1;
+
+            const oldHtml = btn.innerHTML;
+            btn.classList.remove('bg-yellow-300');
+            btn.classList.add('bg-red-500', 'text-white');
+            btn.innerHTML = `<span class="text-lg">กำลังฟัง...</span>`;
+            if (hint) hint.textContent = "พูดเลขสายรถเมล์ เช่น 8, 40, 140";
+
+            recognition.onresult = (e) => {
+                let spoken = e.results[0][0].transcript;
+                // แปลงคำที่มักพูดติดมาออก เช่น "สาย" หรือช่องว่าง
+                spoken = spoken.replace(/สาย|รถเมล์|ขีด|\s+/g, '');
+                // เก็บเฉพาะตัวเลข ขีด และตัวอักษรที่รองรับ
+                const matched = spoken.match(/[0-9\-EeLlRrก]+/);
+                if (matched && matched[0]) {
+                    currentBusNumber = matched[0].toUpperCase();
+                    updateInputDisplay();
+                    goToScreen(3);
+                } else if (hint) {
+                    hint.textContent = `ไม่ได้ยินเลขสาย ลองพูดใหม่อีกครั้งครับ (${e.results[0][0].transcript})`;
+                }
+            };
+
+            recognition.onerror = () => {
+                if (hint) hint.textContent = "ไม่สามารถรับเสียงได้ กรุณาลองกดใหม่อีกครั้งครับ";
+            };
+
+            recognition.onend = () => {
+                btn.classList.add('bg-yellow-300');
+                btn.classList.remove('bg-red-500', 'text-white');
+                btn.innerHTML = oldHtml;
+            };
+
+            try {
+                recognition.start();
+            } catch (e) {
+                btn.innerHTML = oldHtml;
+            }
+        }
+
+        // ฟังก์ชันอ่านออกเสียงภาษาไทย (Web Speech API)
+        function speakAlert() {
+            const busText = currentBusNumber ? currentBusNumber : "8";
+            const displayBusNum = busAliases[busText.toUpperCase()] || busText;
+            const spokenBusText = formatBusNumberForSpeech(displayBusNum);
+            const message = `รถสาย ${spokenBusText} ใกล้ถึงแล้วครับ กรุณาเตรียมตัวขึ้นรถที่ป้าย`;
+            
+            if ('speechSynthesis' in window) {
+                window.speechSynthesis.cancel(); // หยุดเสียงเก่าก่อน
+                const utterance = new SpeechSynthesisUtterance(message);
+                utterance.lang = 'th-TH';
+                utterance.rate = 0.9; // พูดช้าลงเล็กน้อยเพื่อให้ผู้สูงอายุฟังชัดเจน
+                window.speechSynthesis.speak(utterance);
+            } else {
+                // Fallback กรณีเบราว์เซอร์ไม่รองรับ
+                const btn = event.currentTarget;
+                const oldText = btn.innerHTML;
+                btn.innerHTML = `<span class="text-2xl">กำลังพูด: "${message}"</span>`;
+                setTimeout(() => { btn.innerHTML = oldText; }, 3000);
+            }
+        }
+    </script>
+</body>
+</html>
